@@ -268,7 +268,7 @@ export default function AdminManipulacaoPage() {
           </div>
         </div>
 
-        <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs flex items-center justify-between">
+        <div className="bg-white rounded-xl border border-sl  ate-200 p-5 shadow-xs flex items-center justify-between">
           <div>
             <span className="text-xs font-semibold text-slate-500">Controle de Qualidade</span>
             <p className="text-2xl font-extrabold text-purple-700 mt-1">{countQualidade}</p>
