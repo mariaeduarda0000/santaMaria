@@ -10,43 +10,93 @@ function LoginContent() {
 
   const [authMode, setAuthMode] = useState<"login" | "register">("login");
   const [showPassword, setShowPassword] = useState(false);
-  const [loginIdentifier, setLoginIdentifier] = useState("");
+  const [carregando, setCarregando] = useState(false);
+  const [erro, setErro] = useState<string | null>(null);
 
-  // Abre direto na aba de cadastro se vier de /cadastro
+  // Estados de Login
+  const [loginIdentifier, setLoginIdentifier] = useState("");
+  const [loginSenha, setLoginSenha] = useState("");
+
+  // Estados de Cadastro
+  const [nome, setNome] = useState("");
+  const [cpf, setCpf] = useState("");
+  const [telefone, setTelefone] = useState("");
+  const [email, setEmail] = useState("");
+  const [senha, setSenha] = useState("");
+
   useEffect(() => {
     if (searchParams.get("modo") === "cadastro") {
       setAuthMode("register");
     }
   }, [searchParams]);
 
-  // Lógica de redirecionamento automático (Cliente vs Admin)
-  const handleLoginSubmit = (e: React.FormEvent) => {
+  const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const identificador = loginIdentifier.trim().toLowerCase();
+    setErro(null);
+    setCarregando(true);
 
-    // Exemplo de regra: se for e-mail corporativo/admin, redireciona para /admin
-    if (identificador.endsWith("@santamaria.com") || identificador === "admin") {
-      router.push("/admin");
-    } else {
-      router.push("/");
+    try {
+      const res = await fetch("/api/cliente/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          identificador: loginIdentifier,
+          senha: loginSenha,
+        }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        setErro(data.erro || "CPF/e-mail ou senha inválidos.");
+        setCarregando(false);
+        return;
+      }
+
+      localStorage.setItem("cliente_logado", JSON.stringify(data.cliente));
+      router.push("/conta");
+    } catch {
+      setErro("Erro de conexão com o servidor.");
+      setCarregando(false);
     }
   };
 
-  const handleRegisterSubmit = (e: React.FormEvent) => {
+  const handleRegisterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    router.push("/");
+    setErro(null);
+    setCarregando(true);
+
+    try {
+      const res = await fetch("/api/cliente/cadastro", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nome, cpf, telefone, email, senha }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        setErro(data.erro || "Não foi possível concluir o cadastro.");
+        setCarregando(false);
+        return;
+      }
+
+      localStorage.setItem("cliente_logado", JSON.stringify(data.cliente));
+      router.push("/conta");
+    } catch {
+      setErro("Erro de conexão com o servidor.");
+      setCarregando(false);
+    }
   };
 
   return (
     <main className="w-full min-h-screen flex flex-col lg:flex-row items-stretch bg-slate-50">
-      {/* LADO ESQUERDO: Painel Institucional (Azul Marinho Profundo / Neutral #0F172A) */}
+      {/* LADO ESQUERDO: Painel Institucional */}
       <section className="lg:w-[46%] xl:w-[44%] bg-slate-900 text-white flex flex-col justify-between p-8 sm:p-12 xl:p-16 relative overflow-hidden shrink-0 border-r border-slate-800">
-        {/* Auras Decorativas nas cores do projeto */}
         <div className="absolute -right-20 -top-20 w-96 h-96 bg-red-600/20 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute -left-20 bottom-1/4 w-80 h-80 bg-blue-900/40 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute right-10 bottom-10 w-72 h-72 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none" />
 
-        {/* Topo: Link de Retorno e Marca */}
         <div className="relative z-10 flex flex-col gap-8">
           <Link
             href="/"
@@ -59,7 +109,7 @@ function LoginContent() {
           </Link>
 
           <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-xl bg-linear-to from-red-600 to-red-700 flex items-center justify-center shadow-lg shadow-red-950/50 ring-2 ring-red-500/30 shrink-0">
+            <div className="w-12 h-12 rounded-xl bg-linear-to-br from-red-600 to-red-700 flex items-center justify-center shadow-lg shadow-red-950/50 ring-2 ring-red-500/30 shrink-0">
               <span
                 className="material-symbols-outlined text-white"
                 style={{ fontVariationSettings: "'FILL' 1", fontSize: "28px" }}
@@ -75,12 +125,11 @@ function LoginContent() {
                 </span>
               </div>
               <p className="font-mono text-xs text-slate-400 tracking-wider uppercase mt-0.5">
-                Cuidado, Tradição & Saúde Farmacêutica desde 1994
+                Cuidado, Tradição &amp; Saúde Farmacêutica desde 1994
               </p>
             </div>
           </div>
 
-          {/* Headline & Apresentação */}
           <div className="mt-2">
             <span className="text-xs uppercase tracking-widest text-emerald-400 font-semibold bg-emerald-500/10 border border-emerald-500/30 px-3 py-1 rounded-full inline-flex items-center gap-2 mb-4">
               <span className="w-2 h-2 rounded-full bg-emerald-400 inline-block animate-pulse" />
@@ -95,7 +144,6 @@ function LoginContent() {
           </div>
         </div>
 
-        {/* Centro: Cards de Destaques */}
         <div className="relative z-10 my-8 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div className="flex items-start gap-3 bg-white/5 border border-white/10 hover:border-white/20 transition-all p-3.5 rounded-xl backdrop-blur-sm">
             <div className="w-9 h-9 rounded-lg bg-red-600/20 text-red-400 flex items-center justify-center shrink-0 border border-red-500/30">
@@ -114,7 +162,7 @@ function LoginContent() {
               <span className="material-symbols-outlined text-xl">account_balance</span>
             </div>
             <div>
-              <h4 className="text-sm font-semibold text-white">Farmácia Popular & SNGPC</h4>
+              <h4 className="text-sm font-semibold text-white">Farmácia Popular &amp; SNGPC</h4>
               <p className="text-xs text-slate-400 mt-0.5 leading-snug">
                 Integração oficial com Ministério da Saúde e ANVISA.
               </p>
@@ -146,7 +194,6 @@ function LoginContent() {
           </div>
         </div>
 
-        {/* Rodapé Lado Esquerdo */}
         <div className="relative z-10 pt-6 border-t border-slate-800 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-400">
           <div className="flex items-center gap-4">
             <span className="inline-flex items-center gap-1.5 text-slate-300 font-medium">
@@ -155,23 +202,26 @@ function LoginContent() {
             </span>
             <span className="inline-flex items-center gap-1.5 text-slate-300 font-medium">
               <span className="material-symbols-outlined text-blue-400 text-base">shield_with_heart</span>
-              ICP-Brasil & ANVISA
+              ICP-Brasil &amp; ANVISA
             </span>
           </div>
           <div className="font-mono text-slate-500">CRF-SP 48.910 • AFE 1.09241-2</div>
         </div>
       </section>
 
-      {/* LADO DIREITO: Autenticação Unificada (Fundo Off-White / Branco) */}
+      {/* LADO DIREITO: Autenticação do Cliente */}
       <section className="lg:w-[54%] xl:w-[56%] bg-white flex flex-col justify-center items-center p-6 sm:p-12 xl:p-16 overflow-y-auto">
         <div className="w-full max-w-xl mx-auto flex flex-col justify-between">
           <div>
-            {/* Abas: Acessar Minha Conta | Criar Novo Cadastro */}
+            {/* Abas */}
             <div className="flex items-center justify-between border-b border-slate-200 pb-3 mb-7">
               <div className="flex gap-6">
                 <button
                   type="button"
-                  onClick={() => setAuthMode("login")}
+                  onClick={() => {
+                    setAuthMode("login");
+                    setErro(null);
+                  }}
                   className={`text-lg pb-3 -mb-3.5 transition-all cursor-pointer ${
                     authMode === "login"
                       ? "font-bold text-slate-900 border-b-2 border-red-600"
@@ -182,7 +232,10 @@ function LoginContent() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setAuthMode("register")}
+                  onClick={() => {
+                    setAuthMode("register");
+                    setErro(null);
+                  }}
                   className={`text-lg pb-3 -mb-3.5 transition-all cursor-pointer ${
                     authMode === "register"
                       ? "font-bold text-slate-900 border-b-2 border-red-600"
@@ -198,6 +251,13 @@ function LoginContent() {
               </span>
             </div>
 
+            {erro && (
+              <div className="mb-5 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold flex items-center gap-2">
+                <span className="material-symbols-outlined text-lg">error</span>
+                <span>{erro}</span>
+              </div>
+            )}
+
             {/* MODO LOGIN */}
             {authMode === "login" && (
               <div>
@@ -208,7 +268,6 @@ function LoginContent() {
                   </p>
                 </div>
 
-                {/* Botões Sociais no Topo (conforme Figma) */}
                 <div className="grid grid-cols-2 gap-3 mb-5">
                   <button
                     type="button"
@@ -268,6 +327,8 @@ function LoginContent() {
                       <input
                         type={showPassword ? "text" : "password"}
                         required
+                        value={loginSenha}
+                        onChange={(e) => setLoginSenha(e.target.value)}
                         placeholder="••••••••"
                         className="w-full pl-11 pr-11 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 text-sm focus:bg-white focus:border-blue-900 focus:ring-2 focus:ring-blue-900/15 outline-none transition-all"
                       />
@@ -300,16 +361,20 @@ function LoginContent() {
 
                   <button
                     type="submit"
-                    className="w-full py-3.5 px-5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm tracking-wide transition-all shadow-md shadow-red-600/20 flex items-center justify-center gap-2 mt-2 cursor-pointer"
+                    disabled={carregando}
+                    className="w-full py-3.5 px-5 rounded-xl bg-red-600 hover:bg-red-700 disabled:opacity-60 text-white font-bold text-sm tracking-wide transition-all shadow-md shadow-red-600/20 flex items-center justify-center gap-2 mt-2 cursor-pointer"
                   >
                     <span className="material-symbols-outlined text-xl">login</span>
-                    <span>Acessar Conta / Minhas Compras</span>
+                    <span>{carregando ? "Entrando..." : "Acessar Conta / Minhas Compras"}</span>
                   </button>
                 </form>
 
                 {/* Banner Clube Santa Maria */}
                 <div
-                  onClick={() => setAuthMode("register")}
+                  onClick={() => {
+                    setAuthMode("register");
+                    setErro(null);
+                  }}
                   className="mt-6 p-4 rounded-xl bg-slate-50 border border-slate-200/80 hover:border-red-200 transition-colors flex items-center gap-3.5 cursor-pointer"
                 >
                   <div className="w-10 h-10 rounded-lg bg-red-50 text-red-600 flex items-center justify-center shrink-0">
@@ -349,6 +414,8 @@ function LoginContent() {
                       <input
                         type="text"
                         required
+                        value={nome}
+                        onChange={(e) => setNome(e.target.value)}
                         placeholder="Seu nome completo"
                         className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 text-sm focus:bg-white focus:border-blue-900 focus:ring-2 focus:ring-blue-900/15 outline-none"
                       />
@@ -361,6 +428,8 @@ function LoginContent() {
                       <input
                         type="text"
                         required
+                        value={cpf}
+                        onChange={(e) => setCpf(e.target.value)}
                         placeholder="000.000.000-00"
                         className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 text-sm focus:bg-white focus:border-blue-900 focus:ring-2 focus:ring-blue-900/15 outline-none"
                       />
@@ -370,6 +439,8 @@ function LoginContent() {
                       <input
                         type="tel"
                         required
+                        value={telefone}
+                        onChange={(e) => setTelefone(e.target.value)}
                         placeholder="(00) 90000-0000"
                         className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 text-sm focus:bg-white focus:border-blue-900 focus:ring-2 focus:ring-blue-900/15 outline-none"
                       />
@@ -381,6 +452,8 @@ function LoginContent() {
                     <input
                       type="email"
                       required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
                       placeholder="seu@email.com"
                       className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 text-sm focus:bg-white focus:border-blue-900 focus:ring-2 focus:ring-blue-900/15 outline-none"
                     />
@@ -391,6 +464,8 @@ function LoginContent() {
                     <input
                       type="password"
                       required
+                      value={senha}
+                      onChange={(e) => setSenha(e.target.value)}
                       placeholder="Crie uma senha segura"
                       className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 text-sm focus:bg-white focus:border-blue-900 focus:ring-2 focus:ring-blue-900/15 outline-none"
                     />
@@ -398,10 +473,11 @@ function LoginContent() {
 
                   <button
                     type="submit"
-                    className="w-full py-3.5 px-5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm tracking-wide transition-all shadow-md shadow-red-600/20 mt-2 flex items-center justify-center gap-2 cursor-pointer"
+                    disabled={carregando}
+                    className="w-full py-3.5 px-5 rounded-xl bg-red-600 hover:bg-red-700 disabled:opacity-60 text-white font-bold text-sm tracking-wide transition-all shadow-md shadow-red-600/20 mt-2 flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <span className="material-symbols-outlined text-xl">how_to_reg</span>
-                    <span>Concluir Cadastro</span>
+                    <span>{carregando ? "Salvando..." : "Concluir Cadastro"}</span>
                   </button>
                 </form>
 
@@ -409,7 +485,10 @@ function LoginContent() {
                   Já possui cadastro?{" "}
                   <button
                     type="button"
-                    onClick={() => setAuthMode("login")}
+                    onClick={() => {
+                      setAuthMode("login");
+                      setErro(null);
+                    }}
                     className="font-bold text-blue-900 hover:underline cursor-pointer"
                   >
                     Acessar minha conta
@@ -419,20 +498,30 @@ function LoginContent() {
             )}
           </div>
 
-          {/* Rodapé do Formulário */}
-          <div className="mt-8 pt-6 border-t border-slate-200 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500">
-            <div className="flex items-center gap-2">
-              <span className="material-symbols-outlined text-base text-red-600">support_agent</span>
-              <span>
-                Central Farmacêutica: <strong className="text-slate-800">0800 770 1994</strong> (24h)
-              </span>
+          {/* Rodapé do Formulário com link discreto para o Farmacêutico */}
+          <div className="mt-8 pt-6 border-t border-slate-200 space-y-3 text-xs text-slate-500">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="flex items-center gap-2">
+                <span className="material-symbols-outlined text-base text-red-600">support_agent</span>
+                <span>
+                  Central Farmacêutica: <strong className="text-slate-800">0800 770 1994</strong> (24h)
+                </span>
+              </div>
+              <div className="flex items-center gap-3">
+                <a href="#" className="hover:text-blue-900 transition-colors">Política de Privacidade</a>
+                <span>•</span>
+                <a href="#" className="hover:text-blue-900 transition-colors">ANVISA</a>
+              </div>
             </div>
-            <div className="flex items-center gap-3">
-              <a href="#" className="hover:text-blue-900 transition-colors">Política de Privacidade</a>
-              <span>•</span>
-              <a href="#" className="hover:text-blue-900 transition-colors">Normas Sanitárias</a>
-              <span>•</span>
-              <a href="#" className="hover:text-blue-900 transition-colors">ANVISA</a>
+
+            <div className="flex items-center justify-end pt-2 border-t border-slate-100">
+              <Link
+                href="/login-farmaceutico"
+                className="inline-flex items-center gap-1.5 text-slate-500 hover:text-blue-900 font-semibold transition-colors"
+              >
+                <span className="material-symbols-outlined text-sm">medical_services</span>
+                <span>É farmacêutico ou colaborador? Acessar área restrita →</span>
+              </Link>
             </div>
           </div>
         </div>
