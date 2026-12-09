@@ -422,7 +422,7 @@ export default function CartPage() {
                   </div>
                 </div>
                 <Link
-                  href="/cliente"
+                  href="/perfil"
                   className="text-xs text-red-600 font-bold hover:underline"
                 >
                   Vincular

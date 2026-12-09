@@ -125,7 +125,7 @@ export default function LojaHeader() {
             </Link>
 
             <Link
-              href="/conta"
+              href="/perfil"
               className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-100 text-slate-800 text-sm font-medium hover:bg-slate-200 transition-colors"
             >
               <span className="material-symbols-outlined text-[18px] text-red-600">person</span>

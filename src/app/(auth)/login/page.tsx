@@ -54,7 +54,7 @@ function LoginContent() {
       }
 
       localStorage.setItem("cliente_logado", JSON.stringify(data.cliente));
-      router.push("/conta");
+      router.push("/perfl");
     } catch {
       setErro("Erro de conexão com o servidor.");
       setCarregando(false);
