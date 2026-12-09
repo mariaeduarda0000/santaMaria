@@ -23,15 +23,47 @@ model Produto {
   itensPedido    ItemPedido[]
 }
 
+model Farmaceutico {
+  id           Int           @id @default(autoincrement())
+  nome         String
+  email        String        @unique
+  crf          String        @unique
+  senha        String
+  cargo        String        @default("Farmacêutico")
+  ativo        Boolean       @default(true)
+  criadoEm     DateTime      @default(now())
+  manipulacoes Manipulacao[]
+}
+
 model Cliente {
-  id       Int      @id @default(autoincrement())
-  nome     String
-  email    String   @unique
-  cpf      String   @unique
-  telefone String?
-  endereco String?
-  criadoEm DateTime @default(now())
-  pedidos  Pedido[]
+  id           Int           @id @default(autoincrement())
+  nome         String
+  email        String        @unique
+  senha        String
+  cpf          String        @unique
+  telefone     String?
+  endereco     String?
+  criadoEm     DateTime      @default(now())
+  pedidos      Pedido[]
+  manipulacoes Manipulacao[]
+}
+
+model Manipulacao {
+  id             Int           @id @default(autoincrement())
+  protocolo      String        @unique
+  nomeCliente    String
+  whatsapp       String
+  email          String?
+  tipoFormula    String
+  observacoes    String?
+  arquivoNome    String?
+  status         String        @default("AGUARDANDO_ORCAMENTO")
+  valorEstimado  Float?
+  clienteId      Int?
+  cliente        Cliente?      @relation(fields: [clienteId], references: [id])
+  farmaceuticoId Int?
+  farmaceutico   Farmaceutico? @relation(fields: [farmaceuticoId], references: [id])
+  criadoEm       DateTime      @default(now())
 }
 
 model Pedido {

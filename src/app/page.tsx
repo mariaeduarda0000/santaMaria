@@ -1,8 +1,7 @@
 'use client';
 
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import LojaHeader from '@/components/LojaHeader';
 import { addToCart } from '@/lib/cart';
 
@@ -164,44 +163,22 @@ const ProductCard = ({
 };
 
 export default function PharmacyPage() {
-  const router = useRouter();
   const [fileName, setFileName] = useState('');
   const [rxSuccess, setRxSuccess] = useState(false);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [cartCount, setCartCount] = useState(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Carrega a quantidade atual do carrinho salva no navegador
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem('carrinho_itens');
-      if (saved) {
-        const items: { quantidade: number }[] = JSON.parse(saved);
-        const total = items.reduce((acc, item) => acc + (item.quantidade || 0), 0);
-        setCartCount(total);
-      }
-    } catch {
-      setCartCount(0);
-    }
-  }, []);
-
   const handleAddToCart = (produto: DestaqueProduto, qty: number) => {
-  addToCart({
-    id: produto.id,
-    badge: 'OFERTA',
-    anvisa: 'ANVISA • Regularizado',
-    nome: produto.nome,
-    detalhes: produto.detalhe,
-    extra: 'Produto original com procedência garantida',
-    preco: produto.precoAtual,
-    unitario: `R$ ${produto.precoFormatado} / un.`,
-    qtd: qty,
-  });
-};
-
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    router.push('/ofertas');
+    addToCart({
+      id: produto.id,
+      badge: 'OFERTA',
+      anvisa: 'ANVISA • Regularizado',
+      nome: produto.nome,
+      detalhes: produto.detalhe,
+      extra: 'Produto original com procedência garantida',
+      preco: produto.precoAtual,
+      unitario: `R$ ${produto.precoFormatado} / un.`,
+      qtd: qty,
+    });
   };
 
   const handleFileSelected = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -224,168 +201,11 @@ export default function PharmacyPage() {
   };
 
   return (
-    <>
-      {/* HEADER FIXO */}
-      <header className="fixed top-0 left-0 right-0 z-50 bg-white shadow-[0_1px_8px_rgba(0,0,0,0.06)]">
-        {/* Top Bar - Azul Marinho */}
-        <div className="bg-blue-900 text-white px-margin">
-          <div className="max-w-7xl mx-auto h-9 flex items-center justify-between text-xs sm:text-sm">
-            <div className="flex items-center gap-space-md">
-              <span className="flex items-center gap-space-xs text-blue-100">
-                <span className="material-symbols-outlined text-[16px]">
-                  support_agent
-                </span>
-                Tele-Farmácia: (11) 98765-4321
-              </span>
-              <span className="text-white/30 hidden sm:inline">|</span>
-              <span className="hidden sm:inline text-white/90">
-                Frete Grátis em compras acima de R$ 99
-              </span>
-            </div>
-            <div className="flex items-center gap-space-md">
-              <span className="flex items-center gap-space-xs text-blue-100">
-                <span className="material-symbols-outlined text-[16px]">
-                  local_shipping
-                </span>
-                Entrega: <strong className="text-white">São Paulo - SP</strong>
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* Main Header */}
-        <div className="px-margin bg-white">
-          <div className="max-w-7xl mx-auto h-20 flex items-center justify-between gap-space-lg">
-            <Link href="/" className="flex items-center shrink-0">
-              <img
-                src="/logo.jpg"
-                alt="Drogaria Santa Maria"
-                className="h-14 w-auto object-contain"
-              />
-            </Link>
-
-            <form
-              onSubmit={handleSearch}
-              className="flex-1 max-w-2xl hidden md:flex items-center"
-            >
-              <div className="flex w-full rounded-lg bg-slate-100 p-1 gap-1 border border-slate-200 focus-within:border-blue-900/40 transition-colors">
-                <div className="relative flex items-center px-space-sm rounded bg-white">
-                  <select className="appearance-none bg-transparent pr-space-lg pl-space-xs py-space-xs text-sm text-slate-700 outline-none cursor-pointer">
-                    <option>Todas as Categorias</option>
-                    <option>Medicamentos</option>
-                    <option>Genéricos</option>
-                    <option>Manipulação</option>
-                  </select>
-                  <span className="material-symbols-outlined absolute right-space-xs pointer-events-none text-slate-500 text-[18px]">
-                    expand_more
-                  </span>
-                </div>
-                <div className="relative flex-1 flex items-center">
-                  <input
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    className="w-full bg-transparent px-space-md py-space-xs text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
-                    placeholder="Buscar medicamentos, princípios ativos..."
-                    type="text"
-                  />
-                  <button
-                    aria-label="Buscar"
-                    className="flex items-center justify-center px-space-md py-space-xs rounded-lg bg-red-600 text-white hover:bg-red-700 transition-colors cursor-pointer"
-                    type="submit"
-                  >
-                    <span className="material-symbols-outlined text-[20px]">
-                      search
-                    </span>
-                  </button>
-                </div>
-              </div>
-            </form>
-
-            <div className="flex items-center gap-space-md shrink-0">
-              <Link
-                href="/admin"
-                className="hidden lg:flex items-center gap-space-xs px-space-md py-space-xs rounded-lg bg-blue-900 text-white text-sm font-medium hover:bg-blue-950 transition-colors"
-              >
-                <span className="material-symbols-outlined text-[18px]">
-                  medical_services
-                </span>
-                Área Farmacêutico
-              </Link>
-
-              <Link
-                href="/cliente"
-                className="flex items-center gap-space-xs px-space-md py-space-xs rounded-lg bg-slate-100 text-slate-800 text-sm font-medium hover:bg-slate-200 transition-colors"
-              >
-                <span className="material-symbols-outlined text-[18px] text-red-600">
-                  person
-                </span>
-                <span className="hidden sm:inline">Minha Conta</span>
-              </Link>
-
-              <Link
-                href="/carrinho"
-                aria-label="Carrinho de Compras"
-                className="relative flex items-center justify-center p-space-sm rounded-lg bg-slate-100 text-slate-800 hover:bg-slate-200 transition-colors"
-              >
-                <span className="material-symbols-outlined text-[24px]">
-                  shopping_bag
-                </span>
-                {cartCount > 0 && (
-                  <span className="absolute -top-1 -right-1 flex items-center justify-center h-5 min-w-5 px-1 rounded-full bg-red-600 text-white text-[10px] font-bold leading-none shadow-sm">
-                    {cartCount}
-                  </span>
-                )}
-              </Link>
-            </div>
-          </div>
-        </div>
-
-        {/* Sub-Nav */}
-        <div className="px-margin bg-slate-50 border-t border-slate-100">
-          <div className="max-w-7xl mx-auto h-11 flex items-center justify-between">
-            <nav className="flex items-center gap-space-lg text-sm">
-              <Link
-                href="/"
-                className="text-red-600 transition-colors py-2 font-semibold"
-              >
-                Início / Catálogo
-              </Link>
-              <Link
-                href="/ofertas"
-                className="text-slate-600 hover:text-red-600 transition-colors py-2 font-medium"
-              >
-                Ofertas da Semana
-              </Link>
-              <Link
-                href="/manipulacao"
-                className="text-slate-600 hover:text-red-600 transition-colors py-2 font-medium"
-              >
-                Manipulação
-              </Link>
-              <Link
-                href="/sobre"
-                className="text-slate-600 hover:text-red-600 transition-colors py-2 font-medium"
-              >
-                Sobre Nós
-              </Link>
-            </nav>
-            <div className="hidden md:flex items-center gap-space-md text-sm text-blue-900">
-              <a
-                href="#receituario-digital"
-                className="flex items-center gap-space-xs font-medium hover:text-red-600 transition-colors"
-              >
-                <span className="material-symbols-outlined text-[16px]">
-                  verified
-                </span>
-                Receituário Digital &amp; Controle Sanitário
-              </a>
-            </div>
-          </div>
-        </div>
-      </header>
+    <div className="min-h-screen flex flex-col bg-slate-50">
+      <LojaHeader />
 
       {/* MAIN CONTENT */}
-      <main className="w-full pt-40 flex-1 bg-slate-50 pb-space-xl">
+      <main className="w-full pt-6 flex-1 bg-slate-50 pb-space-xl">
         <div className="flex flex-col w-full">
           {/* Notification Pill */}
           <section className="max-w-7xl mx-auto w-full px-margin mb-space-md">
@@ -450,7 +270,7 @@ export default function PharmacyPage() {
                       href="/ofertas"
                       className="px-space-lg py-space-md rounded-lg bg-red-600 text-white text-sm font-bold shadow-md hover:bg-red-700 transition-all flex items-center gap-space-xs group"
                     >
-                      <span>Explorar Ofertas do Mês</span>
+                      <span>Explorar Ofertas</span>
                       <span className="material-symbols-outlined text-[18px] group-hover:translate-x-1 transition-transform">
                         arrow_forward
                       </span>
@@ -797,7 +617,7 @@ export default function PharmacyPage() {
             <div className="bg-white rounded-lg px-3 py-1.5 w-fit">
               <img
                 src="/logo.jpg"
-                alt="Drogaria São João"
+                alt="Drogaria Santa Maria"
                 className="h-10 w-auto object-contain"
               />
             </div>
@@ -887,6 +707,6 @@ export default function PharmacyPage() {
           </div>
         </div>
       </footer>
-    </>
+    </div>
   );
 }
